@@ -1,27 +1,29 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BIP39 24-Word Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
 
-<div class="bg-gray-800 p-6 rounded-xl w-full max-w-3xl">
-  <h1 class="text-2xl font-bold mb-4 text-center">
+<div class="bg-gray-800 p-4 rounded-xl w-full max-w-md shadow-lg">
+  <h1 class="text-xl font-bold mb-4 text-center">
     BIP39 24-Word Generator
   </h1>
 
   <button id="generate"
-    class="w-full bg-green-600 hover:bg-green-700 py-2 rounded-lg font-semibold mb-4">
+    class="w-full bg-green-600 hover:bg-green-700 py-3 rounded-lg font-semibold mb-4 text-lg">
     Generate 24 Words
   </button>
 
   <textarea
     id="output"
-    rows="4"
+    rows="5"
     readonly
-    class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-sm focus:outline-none"
+    class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-sm focus:outline-none text-white"
     placeholder="Mnemonic akan muncul di sini (boleh copy paste)">
   </textarea>
 
@@ -57,7 +59,6 @@ async function generateMnemonic() {
     return;
   }
 
-  // 256-bit entropy
   const entropy = new Uint8Array(32);
   crypto.getRandomValues(entropy);
 
@@ -73,7 +74,10 @@ async function generateMnemonic() {
     words.push(wordlist[index]);
   }
 
-  document.getElementById("output").value = words.join(" ");
+  const output = document.getElementById("output");
+  output.value = words.join(" ");
+  output.focus();
+  output.select();
 }
 
 document.getElementById("generate").addEventListener("click", generateMnemonic);
