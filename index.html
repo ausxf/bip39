@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BIP39 24-Word Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+
+<div class="bg-gray-800 p-6 rounded-xl w-full max-w-3xl">
+  <h1 class="text-2xl font-bold mb-4 text-center">
+    BIP39 24-Word Generator
+  </h1>
+
+  <button id="generate"
+    class="w-full bg-green-600 hover:bg-green-700 py-2 rounded-lg font-semibold mb-4">
+    Generate 24 Words
+  </button>
+
+  <textarea
+    id="output"
+    rows="4"
+    readonly
+    class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-sm focus:outline-none"
+    placeholder="Mnemonic akan muncul di sini (boleh copy paste)">
+  </textarea>
+
+  <p class="text-xs text-gray-400 mt-4 text-center">
+    Valid BIP39 checksum • Compatible with Trust Wallet
+  </p>
+</div>
+
+<script>
+const WORDLIST_URL =
+  "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0039/english.txt";
+
+let wordlist = [];
+
+async function loadWordlist() {
+  const res = await fetch(WORDLIST_URL);
+  const text = await res.text();
+  wordlist = text.trim().split("\n");
+}
+
+function bytesToBinary(bytes) {
+  return bytes.map(b => b.toString(2).padStart(8, "0")).join("");
+}
+
+async function sha256(buffer) {
+  const hash = await crypto.subtle.digest("SHA-256", buffer);
+  return new Uint8Array(hash);
+}
+
+async function generateMnemonic() {
+  if (wordlist.length !== 2048) {
+    alert("Wordlist belum dimuat");
+    return;
+  }
+
+  // 256-bit entropy
+  const entropy = new Uint8Array(32);
+  crypto.getRandomValues(entropy);
+
+  const entropyBits = bytesToBinary([...entropy]);
+  const hash = await sha256(entropy);
+  const checksumBits = bytesToBinary([hash[0]]).slice(0, 8);
+
+  const bits = entropyBits + checksumBits;
+
+  const words = [];
+  for (let i = 0; i < bits.length; i += 11) {
+    const index = parseInt(bits.slice(i, i + 11), 2);
+    words.push(wordlist[index]);
+  }
+
+  document.getElementById("output").value = words.join(" ");
+}
+
+document.getElementById("generate").addEventListener("click", generateMnemonic);
+
+loadWordlist();
+</script>
+
+</body>
+</html>
